@@ -109,9 +109,9 @@ This project follows the standard Next.js App Router structure:
 
 next-ts/ <br>
 ├── public/ # Static assets like fonts and images <br>
-│ ├── fonts/
-│ ├── images/
-│ ├── josh_lmao.ico # Site Icon / Favicon
+│ ├── fonts/ <br>
+│ ├── images/ <br>
+│ ├── josh_lmao.ico # Site Icon / Favicon <br>
 ├── src/ <br>
 │ ├── app/ <br>
 │ │ ├── components/ # Reusable client components (ThemeProvider, ProjectCard) <br>
