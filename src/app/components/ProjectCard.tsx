@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import Image from 'next/image'
-import { motion } from 'framer-motion'
 import { Project } from '../utils/projectData'
 import { FaChevronLeft, FaChevronRight, FaExternalLinkAlt, FaGithub } from 'react-icons/fa'
 
@@ -27,21 +26,11 @@ const ProjectCard = ({ project, theme, index }: ProjectCardProps) => {
     setCurrentIndex(newIndex);
   }
 
-  // Alternating animation variants. Fade in from left to right and vice versa
-  const variants = {
-    hidden: { opacity: 0, x: index % 2 === 0 ? -50 : 50 },
-    visible: { opacity: 1, x: 0 }
-  }
-
   return (
-    <motion.div 
-      variants={variants} 
-      initial="hidden" 
-      whileInView="visible" 
-      transition={{ duration: 0.5, ease: "easeInOut" }}
-      className={`flex flex-col md:flex-row md:gap-3 ${index % 2 !== 0 ? 'md:flex-row-reverse' : ''} w-full lg:w-3/4 border ${theme === 'dark' ? 'border-white/40' : 'border-black'} rounded-xl p-4 pb-9 mx-auto overflow-hidden`}
+    <div 
+      className={`flex flex-col border ${theme === 'dark' ? 'border-white/40' : 'border-black'} rounded-xl p-4 pb-9 overflow-hidden h-full`}
     >
-      <div className="images-container relative w-full md:w-[60%] aspect-video">
+      <div className="images-container relative w-full aspect-video">
         <div className="relative w-full h-full">
           {project.images.map((image, imgIndex) => {
             let zIndex = 10
@@ -88,16 +77,16 @@ const ProjectCard = ({ project, theme, index }: ProjectCardProps) => {
             )
           })}
         </div>
-        <div className="absolute bottom-2 md:-bottom-5 left-0 right-0 flex justify-center space-x-4 z-40">
+        <div className="absolute bottom-2 left-0 right-0 flex justify-center space-x-4 z-40">
           <button
             onClick={goToPrevious}
-            className={`${theme === 'dark' ? 'bg-white/60 hover:bg-white/90' : 'bg-black/60 hover:bg-black/80'} text-white rounded-full p-2 focus:outline-none transition duration-300`}
+            className={`${theme === 'dark' ? 'bg-white/60 hover:bg-white/90' : 'bg-black/60 hover:bg-black/80'} text-white rounded-full p-2 cursor-pointer focus:outline-none transition duration-300`}
           >
             <FaChevronLeft className={`text-lg ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
           </button>
           <button
             onClick={goToNext}
-            className={`${theme === 'dark' ? 'bg-white/60 hover:bg-white/90' : 'bg-black/60 hover:bg-black/80'} text-white rounded-full p-2 focus:outline-none transition duration-300`}
+            className={`${theme === 'dark' ? 'bg-white/60 hover:bg-white/90' : 'bg-black/60 hover:bg-black/80'} text-white rounded-full p-2 cursor-pointer focus:outline-none transition duration-300`}
           >
             <FaChevronRight className={`text-lg ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
           </button>
@@ -107,7 +96,7 @@ const ProjectCard = ({ project, theme, index }: ProjectCardProps) => {
         </div>
       </div>
 
-      <div className={`text-container flex flex-col w-full md:w-[40%] mt-4 md:mt-0 ${index % 2 !== 0 ? 'md:mr-3' : 'md:ml-3'}`}>
+      <div className={`text-container flex flex-col w-full mt-4`}>
         <h3 className={`font-orbitron text-lg md:text-xl ${theme === 'dark' ? 'text-cyan-400' : 'text-blue-700'} mb-4`}>{project.name}</h3>
         <p className={`font-electrolize ${theme === 'dark' ? 'text-white' : 'text-black'} text-justify`}>{project.description}</p>
         
@@ -130,7 +119,7 @@ const ProjectCard = ({ project, theme, index }: ProjectCardProps) => {
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   )
 }
 

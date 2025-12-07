@@ -5,16 +5,16 @@ export type Project = {
   githubLink: string;
   hostedLink?: string;
   images: { src: string; alt: string }[];
-};
+}
 
 export const projectData: Project[] = [
   {
     "name": "Wanderlust Dreams",
     "description": "One of the first websites I uploaded to GitHub. This website is just a sort of Travel Catalog site where I list the places that I one day wish to visit once I'm financially stable. This was made as a submission for my CCC181 course requirement for my BS IT undergraduate degree.",
     "techStack": [
-      { "name": "html5", "title": "HTML5" },
-      { "name": "css3", "title": "CSS3" },
-      { "name": "js", "title": "JavaScript" }
+      { "name": "html", "title": "HTML5" },
+      { "name": "css", "title": "CSS3" },
+      { "name": "javascript", "title": "JavaScript" }
     ],
     "githubLink": "https://github.com/Rikuron/CCC181-Eugenio-Website",
     "hostedLink": "https://rikuron.github.io/CCC181-Eugenio-Website/",
@@ -30,9 +30,9 @@ export const projectData: Project[] = [
     "name": "Student Recording System", 
     "description": "A school project with a fullstack implementation for student record management. It features user authentication, CRUD operations for student data, role-based access control, CSV import, and data visualization capabilities.",
     "techStack": [
-      { "name": "html5", "title": "HTML5" },
-      { "name": "css3", "title": "CSS3" },
-      { "name": "js", "title": "JavaScript" },
+      { "name": "html", "title": "HTML5" },
+      { "name": "css", "title": "CSS3" },
+      { "name": "javascript", "title": "JavaScript" },
       { "name": "react", "title": "React" },
       { "name": "nodejs", "title": "NodeJS" },
       { "name": "npm", "title": "NPM" },
