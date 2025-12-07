@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import Image from 'next/image'
-import StackIcon from 'tech-stack-icons'
 import { motion } from 'framer-motion'
 import { Project } from '../utils/projectData'
 import { FaChevronLeft, FaChevronRight, FaExternalLinkAlt, FaGithub } from 'react-icons/fa'
@@ -115,7 +114,7 @@ const ProjectCard = ({ project, theme, index }: ProjectCardProps) => {
         <div className="tech-stack flex flex-wrap items-center my-3 gap-2">
           {project.techStack.map(tech => (
             <div key={tech.name} className="p-1" title={tech.title}>
-              <StackIcon name={tech.name} variant={theme === 'dark' ? 'dark' : 'light'} className="h-8 w-8" />
+              <i className={`ci ci-${tech.name}${theme === 'dark' ? '-light' : ''} ci-2x`}></i>
             </div>
           ))}
         </div>

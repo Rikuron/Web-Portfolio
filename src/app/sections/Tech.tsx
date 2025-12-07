@@ -1,5 +1,4 @@
 import React from 'react';
-import StackIcon from 'tech-stack-icons';
 import { row1, row2, row3, iconWidth, iconHeight } from '../utils/techStack';
 
 type SectionProps = {
@@ -20,6 +19,7 @@ const Tech = ({ theme }: SectionProps) => {
             '--width': iconWidth,
             '--height': iconHeight,
             '--quantity': row1.length,
+            '--gap': '1.2s',
           } as React.CSSProperties}
         >
           <div className="list">
@@ -30,7 +30,7 @@ const Tech = ({ theme }: SectionProps) => {
                 key={`row1-${index}`}
                 title={tech.title}
               >
-                <StackIcon name={tech.name} variant={theme === 'dark' ? 'dark' : 'light'} className="h-11 w-11 md:w-auto md:h-auto" />
+                <i className={`ci ci-${tech.name}${theme === 'dark' ? '-light' : ''} ci-3x`}></i>
               </div>
             ))}
           </div>
@@ -43,6 +43,7 @@ const Tech = ({ theme }: SectionProps) => {
             '--width': iconWidth,
             '--height': iconHeight,
             '--quantity': row2.length,
+            '--gap': '1.2s',
           } as React.CSSProperties}
         >
           <div className="list">
@@ -53,7 +54,7 @@ const Tech = ({ theme }: SectionProps) => {
                 key={`row2-${index}`}
                 title={tech.title}
               >
-                <StackIcon name={tech.name} variant={theme === 'dark' ? 'dark' : 'light'} className="h-11 w-11 md:w-auto md:h-auto" />
+                <i className={`ci ci-${tech.name}${theme === 'dark' ? '-light' : ''} ci-3x`}></i>
               </div>
             ))}
           </div>
@@ -65,6 +66,7 @@ const Tech = ({ theme }: SectionProps) => {
             '--width': iconWidth,
             '--height': iconHeight,
             '--quantity': row3.length,
+            '--gap': '1.2s',
           } as React.CSSProperties}
         >
           <div className="list">
@@ -75,7 +77,7 @@ const Tech = ({ theme }: SectionProps) => {
                 key={`row3-${index}`}
                 title={tech.title}
               >
-                <StackIcon name={tech.name} variant={theme === 'dark' ? 'dark' : 'light'} className="h-11 w-11 md:w-auto md:h-auto" />
+                <i className={`ci ci-${tech.name}${theme === 'dark' ? '-light' : ''} ci-3x`}></i>
               </div>
             ))}
           </div>
