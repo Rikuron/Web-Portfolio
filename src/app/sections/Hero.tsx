@@ -50,7 +50,7 @@ const Hero = () => {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
             </span>
-            Full-stack developer · BS IT, MSU-IIT
+            Software Engineer at Dara Consulting · Pampanga, PH
           </motion.div>
 
           <motion.p
@@ -111,8 +111,8 @@ const Hero = () => {
             transition={{ duration: 0.6, delay: 1.25, ease }}
             className="mx-auto mt-5 max-w-xl leading-relaxed text-muted md:mx-0 md:text-lg"
           >
-            I&apos;m a full-stack developer from Iligan City who builds fast, polished web apps and
-            websites for companies, schools, and local government. I care about clean architecture,
+            I&apos;m a full-stack developer and Magna Cum Laude BS IT graduate of MSU-IIT who builds fast,
+            polished web apps and websites for companies, schools, and local government. I care about clean architecture,
             thoughtful UI, and shipping things real people use.
           </motion.p>
 

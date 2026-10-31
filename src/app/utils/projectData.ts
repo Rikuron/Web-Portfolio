@@ -22,16 +22,17 @@ export const projectData: Project[] = [
     slug: "opfbex",
     name: "OPFBEX 2026",
     tagline: "Landing page, registration, and ticketing for Central Luzon's premier culinary expo.",
-    description: "The official platform for the One Pampanga Food and Beverage Expo 2026, organized by Project01. It served as both the event's public landing page and its registration and ticketing system for a five-day expo spanning 10+ venues across Angeles and Clark.",
+    description: "The official platform for the One Pampanga Food and Beverage Expo 2026, built through a partnership between Dara Consulting Inc. and Project01, the expo's organizer. It served as both the event's public landing page and its registration and ticketing system for a five-day expo spanning 10+ venues across Angeles and Clark.",
     highlights: [
+      "Handled around 2,000 recorded registrants across the event",
       "Registration and ticketing for three pass types: visitor, exhibitor, and sponsor",
       "Attendee accounts for viewing, printing, and managing claimed event passes",
       "Exhibitor registration with an enforced deadline cutoff ahead of booth preparations",
       "Event landing page covering the program, schedule, exhibitors, and venues, plus a post-event feedback form",
-      "Sole developer, building from a coworker's design; deployed to the team's VPS",
+      "Sole developer, building from a coworker's design, and the on-site developer maintaining the platform during the event",
     ],
     year: 2026,
-    role: "Sole Developer, Project01",
+    role: "Sole Developer, Dara Consulting",
     featured: true,
     techStack: [
       { name: "nextjs", title: "Next.js" },
@@ -48,7 +49,7 @@ export const projectData: Project[] = [
     slug: "switch-ecomobility",
     name: "Switch EcoMobility",
     tagline: "Electric fleets for Philippine roads.",
-    description: "The company website for Switch Eco Mobility Inc., a Pampanga-based provider of electric PUVs, logistics vans, and corporate fleet EVs. It walks transport cooperatives and fleet operators through one end-to-end program: vehicles, charging, compliance, and financing.",
+    description: "The company website for Switch Eco Mobility Inc., a Dara360 company and Pampanga-based provider of electric PUVs, logistics vans, and corporate fleet EVs. It walks transport cooperatives and fleet operators through one end-to-end program: vehicles, charging, compliance, and financing.",
     highlights: [
       "Fleet explorer for the Modern PUV, logistics, and corporate segments",
       "Savings calculator that shows operators what their fleet keeps by switching to electric",
@@ -56,7 +57,7 @@ export const projectData: Project[] = [
       "Fleet-quote lead capture and Switch Hub location details",
     ],
     year: 2026,
-    role: "Web Developer",
+    role: "Developer, Dara Consulting",
     featured: true,
     techStack: [
       { name: "nextjs", title: "Next.js" },
