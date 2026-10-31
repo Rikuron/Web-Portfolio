@@ -1,71 +1,104 @@
-export const row1 = [
-  { name: 'html', title: 'HTML5' },
-  { name: 'css', title: 'CSS3' },
-  { name: 'javascript', title: 'JavaScript' },
-  { name: 'typescript', title: 'TypeScript' },
-  { name: 'nodejs-vertical', title: 'NodeJS' },
-  { name: 'react', title: 'React' },
-  { name: 'tailwindcss', title: 'Tailwind CSS' },
-  { name: 'vitejs', title: 'Vite' },
-  { name: 'nextjs', title: 'NextJS' },
-  { name: 'expressjs', title: 'ExpressJS' },
-  { name: 'mongoose', title: 'Mongoose' },
-  { name: 'java', title: 'Java' },
-  { name: 'python', title: 'Python' },
-  { name: 'pandas', title: 'Pandas'},
-  { name: 'flask', title: 'Flask' },
-  { name: 'numpy', title: 'NumPy' },
-  { name: 'opencv', title: 'OpenCV' },
-  { name: 'matplotlib', title: 'Matplotlib' },
-  { name: 'scikitlearn', title: 'Scikit-Learn' },
-  { name: 'tensorflow', title: 'TensorFlow' },
-  { name: 'jupyter', title: 'Jupyter' },
-  { name: 'streamlit', title: 'Streamlit' },
-  { name: 'keras', title: 'Keras' },
-  { name: 'php', title: 'PHP' },
-]
+import { TechItem } from './projectData';
 
-export const row2 = [
-  { name: 'mysql-vertical', title: 'MySQL' },
-  { name: 'mongodb', title: 'MongoDB' },
-  { name: 'postman', title: 'Postman' },
-  { name: 'redis', title: 'Redis' },
-  { name: 'firebase', title: 'Firebase' },
-  { name: 'neo4j', title: 'Neo4j' },
-  { name: 'kaggle', title: 'Kaggle' },
-  { name: 'figma', title: 'Figma' },
-  { name: 'photoshop', title: 'Adobe Photoshop' },
-  { name: 'canva', title: 'Canva' },
-  { name: 'shadcn', title: 'ShadcnUI' },
-  { name: 'npm-wordmark', title: 'NPM' },
-  { name: 'pnpm-horizontal', title: 'PNPM' },
-  { name: 'yarn', title: 'Yarn' },
-  { name: 'markdown', title: 'Markdown' },
-  { name: 'notion', title: 'Notion' },
-  { name: 'git', title: 'Git' },
-  { name: 'docker', title: 'Docker' },
-  { name: 'bash', title: 'Bash' },
-  { name: 'powershell', title: 'PowerShell' },
-]
+// coloured-icons ships no light-on-dark artwork for these, so they get inverted (hue preserved) in dark mode
+const darkOnlyIcons = ['expressjs', 'mysql'];
+export const iconContrastClass = (name: string) =>
+  darkOnlyIcons.includes(name) ? 'dark:invert dark:hue-rotate-180' : '';
 
-export const row3 = [
-  { name: 'github', title: 'GitHub' },
-  { name: 'gitlab', title: 'GitLab' },
-  { name: 'vercel', title: 'Vercel' },
-  { name: 'cloudflare', title: 'Cloudflare' },
-  { name: 'cloudinary', title: 'Cloudinary' },
-  { name: 'vscode', title: 'VSCode' },
-  { name: 'vim', title: 'Vim' },
-  { name: 'trello', title: 'Trello' },
-  { name: 'google', title: 'Google Ecosystem' },
-  { name: 'gmail', title: 'Gmail' },
-  { name: 'microsoft', title: 'Microsoft' },
-  { name: 'linux', title: 'Linux' },
-  { name: 'ubuntu', title: 'Ubuntu' },
-  { name: 'claude', title: 'Claude' },
-  { name: 'chatgpt', title: 'ChatGPT' },
-  { name: 'deepseek', title: 'DeepSeek' }
-]
+export type TechGroup = {
+  title: string;
+  blurb: string;
+  items: TechItem[];
+  span?: string;
+}
 
-export const iconWidth = '60px';
-export const iconHeight = '60px';
+export const techGroups: TechGroup[] = [
+  {
+    title: 'Frontend',
+    blurb: 'Type-safe, animated, responsive interfaces.',
+    span: 'md:col-span-2',
+    items: [
+      { name: 'react', title: 'React' },
+      { name: 'nextjs', title: 'Next.js' },
+      { name: 'typescript', title: 'TypeScript' },
+      { name: 'vitejs', title: 'Vite' },
+      { name: 'tailwindcss', title: 'Tailwind CSS' },
+      { name: 'framermotion', title: 'Motion' },
+      { name: 'shadcn', title: 'shadcn/ui' },
+      { title: 'TanStack Router / Start' },
+    ],
+  },
+  {
+    title: 'AI & Machine Learning',
+    blurb: 'From notebooks to deployed prediction APIs.',
+    items: [
+      { name: 'tensorflow', title: 'TensorFlow' },
+      { name: 'keras', title: 'Keras' },
+      { name: 'scikitlearn', title: 'Scikit-Learn' },
+      { name: 'pandas', title: 'Pandas' },
+      { name: 'numpy', title: 'NumPy' },
+      { name: 'opencv', title: 'OpenCV' },
+      { name: 'jupyter', title: 'Jupyter' },
+      { title: 'Gemini & OpenRouter APIs' },
+    ],
+  },
+  {
+    title: 'Backend & Data',
+    blurb: 'APIs, auth, and databases that scale with the app.',
+    items: [
+      { name: 'nodejs', title: 'Node.js' },
+      { name: 'expressjs', title: 'Express' },
+      { name: 'golang', title: 'Go' },
+      { name: 'flask', title: 'Flask' },
+      { name: 'postgresql', title: 'PostgreSQL' },
+      { name: 'supabase', title: 'Supabase' },
+      { name: 'firebase', title: 'Firebase' },
+      { name: 'mongodb', title: 'MongoDB' },
+      { name: 'mysql', title: 'MySQL' },
+      { name: 'redis', title: 'Redis' },
+      { name: 'neo4j', title: 'Neo4j' },
+    ],
+  },
+  {
+    title: 'Languages',
+    blurb: 'Comfortable across the stack.',
+    items: [
+      { name: 'typescript', title: 'TypeScript' },
+      { name: 'javascript', title: 'JavaScript' },
+      { name: 'python', title: 'Python' },
+      { name: 'golang', title: 'Go' },
+      { name: 'java', title: 'Java' },
+      { name: 'php', title: 'PHP' },
+      { name: 'html', title: 'HTML' },
+      { name: 'css', title: 'CSS' },
+      { name: 'bash', title: 'Bash' },
+    ],
+  },
+  {
+    title: 'Tooling & Deployment',
+    blurb: 'Shipping, testing, and collaborating.',
+    items: [
+      { name: 'git', title: 'Git' },
+      { name: 'github', title: 'GitHub' },
+      { name: 'docker', title: 'Docker' },
+      { name: 'vercel', title: 'Vercel' },
+      { name: 'vitest', title: 'Vitest' },
+      { name: 'postman', title: 'Postman' },
+      { name: 'figma', title: 'Figma' },
+      { title: 'Hostinger' },
+      { title: 'Hugging Face Spaces' },
+    ],
+  },
+];
+
+// Icon-only rows for the marquee band
+export const marqueeRow1 = [
+  'react', 'nextjs', 'typescript', 'tailwindcss', 'vitejs', 'framermotion', 'nodejs', 'expressjs', 'golang', 'supabase', 'firebase',
+  'postgresql', 'mongodb', 'mysql', 'redis', 'neo4j', 'python', 'flask', 'java', 'php', 'html', 'css', 'javascript',
+];
+
+export const marqueeRow2 = [
+  'tensorflow', 'keras', 'scikitlearn', 'pandas', 'numpy', 'opencv', 'matplotlib', 'jupyter', 'streamlit', 'kaggle',
+  'docker', 'git', 'github', 'gitlab', 'vercel', 'cloudflare', 'cloudinary', 'postman', 'vitest', 'figma',
+  'vscode', 'linux', 'ubuntu', 'notion', 'claude', 'chatgpt',
+];

@@ -1,107 +1,234 @@
 @import "tailwindcss";
 
-:root {
-  --scrollbar-track-bg: #f6f6f6;
-  --scrollbar-thumb-bg: linear-gradient(to bottom, rgb(42, 100, 227), rgb(239, 181, 250));
-}
-
-html[data-theme="dark"] {
-  --scrollbar-track-bg: #000;
-  --scrollbar-thumb-bg: linear-gradient(to bottom, rgb(0, 62, 196), rgb(184, 0, 153));
-}
+/* Theme is driven by html[data-theme], set before paint by the inline script in layout.tsx */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @font-face {
   font-family: zen-dots;
   src: url('/fonts/ZenDots-Regular.ttf');
+  font-display: swap;
 }
 
-@font-face {
-  font-family: orbitron;
-  src: url('/fonts/Orbitron-Regular.ttf');
+/* Design tokens */
+:root {
+  --bg: #f5f6fb;
+  --bg-elevated: #ffffff;
+  --fg: #0b1020;
+  --muted: #586079;
+  --border: rgb(15 23 42 / 0.1);
+  --border-strong: rgb(15 23 42 / 0.2);
+  --card: rgb(255 255 255 / 0.7);
+  --accent: #1d4ed8;
+  --accent-2: #b45309;
+  --accent-3: #7c3aed;
+  --glow: rgb(29 78 216 / 0.18);
+  --grad-brand: linear-gradient(100deg, #60a5fa 0%, #1d4ed8 45%, #0b1020 100%);
+  --grid-line: rgb(15 23 42 / 0.06);
+  --scrollbar-track-bg: #eef0f6;
+  --scrollbar-thumb-bg: linear-gradient(to bottom, rgb(42, 100, 227), rgb(239, 181, 250));
+  color-scheme: light;
 }
 
-@font-face {
-  font-family: electrolize;
-  src: url('/fonts/Electrolize-Regular.ttf');
+html[data-theme="dark"] {
+  --bg: #05060b;
+  --bg-elevated: #0b0d16;
+  --fg: #e8ebf5;
+  --muted: #8a93a9;
+  --border: rgb(255 255 255 / 0.08);
+  --border-strong: rgb(255 255 255 / 0.18);
+  --card: rgb(255 255 255 / 0.025);
+  --accent: #3b82f6;
+  --accent-2: #fde047;
+  --accent-3: #8b5cf6;
+  --glow: rgb(59 130 246 / 0.25);
+  --grad-brand: linear-gradient(100deg, #3b82f6 0%, #93c5fd 45%, #fde047 100%);
+  --grid-line: rgb(255 255 255 / 0.045);
+  --scrollbar-track-bg: #000;
+  --scrollbar-thumb-bg: linear-gradient(to bottom, rgb(0, 62, 196), rgb(184, 0, 153));
+  color-scheme: dark;
 }
 
 @theme inline {
-  --font-zen-dots: zen-dots, "sans-serif";
-  --font-orbitron: orbitron, "sans-serif";
-  --font-electrolize: electrolize, "sans-serif";
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-zen-dots: zen-dots, sans-serif;
+
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-card: var(--card);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-3: var(--accent-3);
 }
 
-/* New Slider Styles */
-.slider{
-  width: 100%;
-  height: var(--height);
-  overflow: hidden;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 10% 90%,
-    transparent
-  );
+html {
+  background: var(--bg);
 }
 
-.slider .list{
-  display: flex;
-  width: 100%;
-  min-width: calc(var(--width) * var(--quantity));
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--accent);
+  color: white;
+}
+
+.text-gradient {
+  background: var(--grad-brand);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Ambient background ---------- */
+.bg-grid {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+
+.ambient {
+  background:
+    radial-gradient(40rem 40rem at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    radial-gradient(36rem 36rem at 100% 45%, color-mix(in srgb, var(--accent-3) 16%, transparent), transparent 70%),
+    radial-gradient(32rem 32rem at 35% 100%, color-mix(in srgb, var(--accent-2) 8%, transparent), transparent 70%);
+}
+
+/* ---------- Rotating conic ring (animated via registered custom property) ---------- */
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.conic-ring {
+  background: conic-gradient(from var(--angle), var(--accent), var(--accent-3), var(--accent-2), var(--accent));
+  animation: spin-angle 6s linear infinite;
+}
+
+@keyframes spin-angle {
+  to { --angle: 360deg; }
+}
+
+/* ---------- Spotlight card: --mx / --my are set from pointer position ---------- */
+.spotlight {
   position: relative;
+  isolation: isolate;
 }
 
-.slider .list .item{
-  width: var(--width);
-  height: var(--height);
+.spotlight::before {
+  content: "";
   position: absolute;
-  left: 100%;
-  animation: autoRun calc(var(--gap, 1.5s) * var(--quantity)) linear infinite;
-  transition: filter 0.5s;
-  animation-delay: calc(var(--gap, 1.5s) * (var(--position) - 1) - (var(--gap, 1.5s) * var(--quantity)))!important;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.4s;
+  background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 45%);
 }
 
-.slider .list .item img{
-  width: 100%; 
-  height: 100%; 
-  object-fit: contain; 
+.spotlight:hover::before {
+  opacity: 1;
 }
 
-@keyframes autoRun{
-  from {
-    left: 100%;
-  } to{
-    left: calc(var(--width) * -1);
+@keyframes draw-line {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* ---------- Marquee ---------- */
+.marquee {
+  mask-image: linear-gradient(to right, transparent, #000 10% 90%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--duration, 40s) linear infinite;
+}
+
+.marquee[data-reverse="true"] .marquee-track {
+  animation-direction: reverse;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- Scroll-driven animations (progressive enhancement) ---------- */
+.scroll-progress {
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: grow-x linear both;
+    animation-timeline: scroll(root);
+  }
+
+  .reveal {
+    animation: reveal-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 25%;
+  }
+
+  .hero-parallax {
+    animation: hero-out linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 90vh;
   }
 }
 
-.slider:hover .item{
-  animation-play-state: paused!important;
-  filter: blur(2px);
-}
-.slider .item:hover{
-  filter: blur(0);
+@keyframes grow-x {
+  to { transform: scaleX(1); }
 }
 
-/* Styles for the reversed slider */
-.slider[data-reverse="true"] .item{
-  animation: reversePlay calc(var(--gap, 1.5s) * var(--quantity)) linear infinite;
-  animation-delay: calc(var(--gap, 1.5s) * (var(--position) - 1) - (var(--gap, 1.5s) * var(--quantity)))!important; 
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(40px) scale(0.98); }
+  to { opacity: 1; transform: none; }
 }
 
-@keyframes reversePlay{
-  from {
-    left: calc(var(--width) * -1); /* Start from beyond the left edge */
-  } to {
-    left: 100%; /* End beyond the right edge */
+@keyframes hero-out {
+  to { opacity: 0.1; transform: translateY(-80px) scale(0.96); }
+}
+
+/* ---------- View Transitions: circular theme reveal ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .reveal, .hero-parallax {
+    animation: none !important;
   }
 }
-/* End New Slider Styles */
 
-
-/* Scrollbar styles (keeping existing) */
+/* ---------- Scrollbar ---------- */
 ::-webkit-scrollbar {
-  width: 15px;
+  width: 12px;
 }
 
 ::-webkit-scrollbar-track {

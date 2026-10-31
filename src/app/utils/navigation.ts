@@ -1,25 +1,26 @@
 import React from 'react';
 
-export const handleNavClick = ( e: React.MouseEvent<HTMLAnchorElement> ) => {
-  e.preventDefault();
-  const href = e.currentTarget.href;
-  const targetId = href.substring(href.indexOf("#") + 1);
+export const lockScroll = (locked: boolean) => {
+  document.documentElement.style.overflow = locked ? "hidden" : "";
+};
 
+export const scrollToId = (targetId: string) => {
   if (targetId === 'home') {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     return;
   }
-  
+
   const targetElement = document.getElementById(targetId);
+  if (!targetElement) return;
 
-  if (targetElement) {
-    let offset = -90;
+  // Leave room for the floating header
+  const offset = -96;
+  const topPosition = targetElement.getBoundingClientRect().top + window.scrollY + offset;
+  window.scrollTo({ top: topPosition, behavior: "smooth" });
+};
 
-    if (targetId === 'contact') { 
-      offset = -140;
-    }
-
-    const topPosition = targetElement.getBoundingClientRect().top + window.pageYOffset + offset;
-    window.scrollTo({ top: topPosition, behavior: "smooth" });
-  }
+export const handleNavClick = ( e: React.MouseEvent<HTMLAnchorElement> ) => {
+  e.preventDefault();
+  const href = e.currentTarget.href;
+  scrollToId(href.substring(href.indexOf("#") + 1));
 };

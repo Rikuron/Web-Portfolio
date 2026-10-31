@@ -1,125 +1,166 @@
-import React, { useState } from 'react'
+"use client";
+
+import React from 'react'
 import Image from 'next/image'
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
+import { FaArrowRight, FaExternalLinkAlt, FaGithub } from 'react-icons/fa'
 import { Project } from '../utils/projectData'
-import { FaChevronLeft, FaChevronRight, FaExternalLinkAlt, FaGithub } from 'react-icons/fa'
+import ProjectCover from './ProjectCover'
+import TechIcon from './TechIcon'
 
 type ProjectCardProps = {
   project: Project
-  theme: "light" | "dark"
-  index: number
+  featured: boolean
+  flagship?: boolean
+  onOpen: () => void
 }
 
-const ProjectCard = ({ project, theme, index }: ProjectCardProps) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
+const ProjectCard = ({ project, featured, flagship = false, onOpen }: ProjectCardProps) => {
+  const reduceMotion = useReducedMotion();
 
-  // Go to previous image
-  const goToPrevious = () => {
-    const isFirstSlide = currentIndex === 0;
-    const newIndex = isFirstSlide ? project.images.length - 1 : currentIndex - 1;
-    setCurrentIndex(newIndex);
-  }
+  // Pointer-driven 3D tilt
+  const px = useMotionValue(0.5);
+  const py = useMotionValue(0.5);
+  const springX = useSpring(px, { stiffness: 200, damping: 20 });
+  const springY = useSpring(py, { stiffness: 200, damping: 20 });
+  const tilt = featured ? 3 : 6;
+  const rotateX = useTransform(springY, [0, 1], [tilt, -tilt]);
+  const rotateY = useTransform(springX, [0, 1], [-tilt, tilt]);
 
-  // Go to next image
-  const goToNext = () => {
-    const isLastSlide = currentIndex === project.images.length - 1;
-    const newIndex = isLastSlide ? 0 : currentIndex + 1;
-    setCurrentIndex(newIndex);
-  }
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    e.currentTarget.style.setProperty('--mx', `${x}px`);
+    e.currentTarget.style.setProperty('--my', `${y}px`);
+    if (!reduceMotion && e.pointerType === 'mouse') {
+      px.set(x / rect.width);
+      py.set(y / rect.height);
+    }
+  };
+
+  const handlePointerLeave = () => {
+    px.set(0.5);
+    py.set(0.5);
+  };
+
+  const cover = project.images[0];
+  const visibleStack = project.techStack.filter((t) => t.name).slice(0, featured ? 7 : 5);
+  const hiddenCount = project.techStack.length - visibleStack.length;
 
   return (
-    <div 
-      className={`flex flex-col border ${theme === 'dark' ? 'border-white/40' : 'border-black'} rounded-xl p-4 pb-9 overflow-hidden h-full`}
+    <motion.article
+      layout
+      layoutId={`project-${project.slug}`}
+      initial={{ opacity: 0, y: 30, scale: 0.97 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 30 }}
+      className={`${flagship ? 'md:col-span-2 lg:col-span-3' : featured ? 'md:col-span-2' : ''} [perspective:1200px]`}
     >
-      <div className="images-container relative w-full aspect-video">
-        <div className="relative w-full h-full">
-          {project.images.map((image, imgIndex) => {
-            let zIndex = 10
-            let opacity = 0
-            let transform = "translate(0, 0)"
-            let scale = 0.9
-
-            if (imgIndex === currentIndex) {
-              zIndex = 30
-              opacity = 1
-              transform = "translate(0, 0)"
-              scale = 1
-            } else if (imgIndex === (currentIndex + 1) % project.images.length) {
-              zIndex = 20
-              opacity = 0.8
-              transform = "translate(4%, 4%)"
-              scale = 0.95
-            } else if (imgIndex === (currentIndex + 2) % project.images.length) {
-              zIndex = 10
-              opacity = 0.6
-              transform = "translate(8%, 8%)"
-              scale = 0.9
-            }
-
-            return (
-              <div
-                key={imgIndex}
-                className="absolute top-0 left-0 w-full h-full rounded-lg overflow-hidden transition-all duration-500 ease-in-out"
-                style={{
-                  zIndex,
-                  opacity,
-                  transform,
-                  scale
-                }}
-              >
-                <Image 
-                  src={image.src}
-                  alt={image.alt}
-                  width={800}
-                  height={600}
-                  className="w-full h-full object-cover rounded-lg"
-                />
-              </div>
-            )
-          })}
-        </div>
-        <div className="absolute bottom-2 left-0 right-0 flex justify-center space-x-4 z-40">
-          <button
-            onClick={goToPrevious}
-            className={`${theme === 'dark' ? 'bg-white/60 hover:bg-white/90' : 'bg-black/60 hover:bg-black/80'} text-white rounded-full p-2 cursor-pointer focus:outline-none transition duration-300`}
-          >
-            <FaChevronLeft className={`text-lg ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
-          </button>
-          <button
-            onClick={goToNext}
-            className={`${theme === 'dark' ? 'bg-white/60 hover:bg-white/90' : 'bg-black/60 hover:bg-black/80'} text-white rounded-full p-2 cursor-pointer focus:outline-none transition duration-300`}
-          >
-            <FaChevronRight className={`text-lg ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
-          </button>
-        </div>
-        <div className="absolute top-2 right-2 bg-black/60 text-white text-sm px-2 py-1 rounded-md z-40">
-          {currentIndex + 1} / {project.images.length}
-        </div>
-      </div>
-
-      <div className={`text-container flex flex-col w-full mt-4`}>
-        <h3 className={`font-orbitron text-lg md:text-xl ${theme === 'dark' ? 'text-cyan-400' : 'text-blue-700'} mb-4`}>{project.name}</h3>
-        <p className={`font-electrolize ${theme === 'dark' ? 'text-white' : 'text-black'} text-justify`}>{project.description}</p>
-        
-        <div className="tech-stack flex flex-wrap items-center my-3 gap-2">
-          {project.techStack.map(tech => (
-            <div key={tech.name} className="p-1" title={tech.title}>
-              <i className={`ci ci-${tech.name}${theme === 'dark' ? '-light' : ''} ci-2x`}></i>
-            </div>
-          ))}
-        </div>
-
-        <div className="links flex items-center space-x-4 mt-auto ml-1.5">
-          <a href={project.githubLink} target="_blank" rel="noopener noreferrer" title="GitHub Repository">
-            <FaGithub className={`${theme === 'dark' ? 'text-white hover:shadow-[0_0_30px_10px_rgba(255,255,255,0.4)]' : 'text-black/80 hover:shadow-[0_0_30px_10px_rgba(0,0,0,0.15)]'} text-3xl hover:cursor-pointer transition duration-300 ease-in-out rounded-full`} />
-          </a>
-          {project.hostedLink && (
-            <a href={project.hostedLink} target="_blank" rel="noopener noreferrer" title="Hosted Site">
-              <FaExternalLinkAlt className={`${theme === 'dark' ? 'text-white hover:shadow-[0_0_30px_10px_rgba(255,255,255,0.4)]' : 'text-black/80 hover:shadow-[0_0_30px_10px_rgba(0,0,0,0.15)]'} text-3xl hover:cursor-pointer transition duration-300 ease-in-out`} />
-            </a>
+      <motion.div
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+        className={`spotlight group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-line bg-card transition-colors duration-300 hover:border-line-strong ${featured ? 'md:flex-row' : ''}`}
+        onClick={onOpen}
+      >
+        {/* Media */}
+        <motion.div
+          layoutId={`project-media-${project.slug}`}
+          className={`relative overflow-hidden ${featured ? `aspect-video md:aspect-auto md:w-[56%] ${flagship ? 'md:min-h-[420px]' : 'md:min-h-[320px]'}` : 'aspect-video'}`}
+        >
+          {cover ? (
+            <Image
+              src={cover.src}
+              alt={cover.alt}
+              fill
+              sizes={featured ? '(min-width: 768px) 60vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw'}
+              className={`object-cover ${featured && !flagship ? 'object-left-top' : 'object-top'} transition-transform duration-700 ease-out group-hover:scale-[1.04]`}
+            />
+          ) : (
+            <ProjectCover project={project} />
           )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+          {project.images.length > 1 && (
+            <span className="absolute top-3 right-3 rounded-full bg-black/60 px-2.5 py-1 font-mono text-[11px] text-white">
+              {project.images.length} shots
+            </span>
+          )}
+          {featured && (
+            <span className={`absolute top-3 left-3 rounded-full px-2.5 py-1 font-mono text-[11px] ${flagship ? 'bg-accent-2 text-black' : 'bg-accent text-white'}`}>
+              {flagship ? '★ Flagship project' : 'Featured'}
+            </span>
+          )}
+        </motion.div>
+
+        {/* Content */}
+        <div className={`flex flex-1 flex-col p-5 md:p-6 ${featured ? 'md:justify-center' : ''}`} style={{ transform: 'translateZ(30px)' }}>
+          <div className="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted">
+            <span>{project.year}</span>
+            <span className="h-1 w-1 rounded-full bg-muted" />
+            <span>{project.role}</span>
+          </div>
+
+          <h3 className={`font-semibold tracking-tight text-fg ${flagship ? 'text-3xl md:text-4xl' : featured ? 'text-2xl md:text-3xl' : 'text-xl'}`}>
+            {project.name}
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{project.tagline}</p>
+          {featured && (
+            <p className={`mt-3 hidden text-sm leading-relaxed text-fg/80 ${flagship ? 'md:line-clamp-5 md:text-base' : 'md:line-clamp-3'}`}>{project.description}</p>
+          )}
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {visibleStack.map((tech) => (
+              <TechIcon key={tech.title} tech={tech} size="1x" />
+            ))}
+            {hiddenCount > 0 && (
+              <span className="font-mono text-[11px] text-muted">+{hiddenCount}</span>
+            )}
+          </div>
+
+          <div className="mt-auto flex items-center justify-between pt-5">
+            <div className="flex items-center gap-1">
+              {project.githubLink && (
+                <a
+                  href={project.githubLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  title="GitHub Repository"
+                  aria-label={`${project.name} GitHub repository`}
+                  className="grid h-9 w-9 place-items-center rounded-full text-lg text-muted transition-colors hover:bg-card hover:text-fg"
+                >
+                  <FaGithub />
+                </a>
+              )}
+              {project.hostedLink && (
+                <a
+                  href={project.hostedLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  title="Live Site"
+                  aria-label={`${project.name} live site`}
+                  className="grid h-9 w-9 place-items-center rounded-full text-sm text-muted transition-colors hover:bg-card hover:text-fg"
+                >
+                  <FaExternalLinkAlt />
+                </a>
+              )}
+            </div>
+
+            <button
+              onClick={(e) => { e.stopPropagation(); onOpen(); }}
+              className="flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-xs text-fg transition-all duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-white cursor-pointer"
+              aria-label={`Open details for ${project.name}`}
+            >
+              Details
+              <FaArrowRight className="transition-transform duration-300 group-hover:translate-x-0.5" />
+            </button>
+          </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.article>
   )
 }
 

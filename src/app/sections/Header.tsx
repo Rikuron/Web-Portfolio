@@ -1,145 +1,178 @@
 "use client";
 
-import React, { useState, forwardRef } from "react";
-import { FaFacebook, FaGithub, FaLinkedin } from "react-icons/fa";
+import React, { useEffect, useState } from "react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { BiMenu, BiX } from "react-icons/bi";
-import { BsSun, BsMoon } from "react-icons/bs";
-import { useTheme } from "../components/ThemeProvider";
-import { handleNavClick } from "../utils/navigation";
+import ThemeToggle from "../components/ThemeToggle";
+import { handleNavClick, lockScroll } from "../utils/navigation";
+import { socialMedia } from "../utils/socmed";
+import { useActiveSection } from "../hooks/useActiveSection";
 
-const Header = forwardRef<HTMLDivElement>((props, headerRef) => {
-  const { theme, toggleTheme } = useTheme();
+const navigationItems = [
+  { label: "Home", href: "#home" },
+  { label: "Skills", href: "#skills" },
+  { label: "Projects", href: "#projects" },
+  { label: "Contact", href: "#contact" },
+]
+
+const sectionIds = navigationItems.map((item) => item.href.slice(1));
+const headerSocials = socialMedia.filter((s) => ["GitHub", "LinkedIn"].includes(s.name));
+
+const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
-  
-  const navigationItems = [
-    { label: "Home", href: "#home" },
-    { label: "Skills", href: "#skills" },
-    { label: "Projects", href: "#projects" },
-    { label: "Contact", href: "#contact" },
-  ]
+  const [scrolled, setScrolled] = useState(false);
+  const active = useActiveSection(sectionIds);
+  const { scrollY } = useScroll();
 
-  const socialLinks = [
-    { href: "https://github.com/Rikuron", icon: <FaGithub />, label: "GitHub", hoverColor: "" },
-    { href: "https://www.linkedin.com/in/josh-eugenio-43148332b/", icon: <FaLinkedin />, label: "LinkedIn", hoverColor: "hover:text-[#0077b5]" },
-    { href: "https://www.facebook.com/crislanejosh.eugenio/", icon: <FaFacebook />, label: "Facebook", hoverColor: "hover:text-[#1877f2]" },
-  ]
+  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));
+
+  useEffect(() => {
+    lockScroll(isOpen);
+  }, [isOpen]);
+
+  const onNav = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    setIsOpen(false);
+    handleNavClick(e);
+  };
 
   return (
-    <header ref={headerRef} className={`fixed flex ${theme === 'dark' ? 'bg-black/80 border-b-gray-600' : 'bg-[#F6F6F6]/95 border-b-gray-300'} z-100 w-full h-auto px-7 py-3 top-0 border-b transition-all duration-400`}>
-      {/* Desktop Header */}
-      <div className="container hidden md:flex mx-auto items-center justify-between">
-        <a 
-          href={navigationItems[0].href}
-          onClick={handleNavClick}
-          className={`font-zen-dots text-3xl bg-gradient-to-r ${theme === 'dark'? 'from-blue-500 to-yellow-300' : 'from-blue-400 via-blue-700 to-black'} bg-clip-text text-transparent opacity-70 hover:cursor-pointer hover:opacity-100 transition duration-300 ease-in-out`}
-        >
-          Josh Eugenio
-        </a>
+    <>
+      {/* Scroll progress (CSS scroll-driven animation) */}
+      <div aria-hidden className="scroll-progress fixed inset-x-0 top-0 z-[110] h-[2px] bg-[image:var(--grad-brand)]" />
 
-        <nav className="page-nav-links flex items-center space-x-16 text-md">
-          {navigationItems.map((item) => (
-            <a 
-              key={item.label}
-              href={item.href}
-              onClick={handleNavClick}
-              className={`${theme === 'dark' ? 'text-white opacity-70' : 'text-blue-700 opacity-50'} font-orbitron hover:opacity-100 transition duration-300 ease-in-out hover:cursor-pointer`}
+      <motion.header
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed inset-x-0 top-0 z-[100] flex justify-center px-4 pt-4"
+      >
+        <div
+          className={`flex w-full max-w-5xl items-center justify-between gap-4 rounded-full border px-4 py-2 transition-all duration-500 md:px-5 ${
+            scrolled
+              ? 'border-line bg-bg/70 shadow-[0_8px_30px_rgb(0_0_0/0.12)] backdrop-blur-xl'
+              : 'border-transparent bg-transparent'
+          }`}
+        >
+          <a href="#home" onClick={onNav} className="font-zen-dots text-lg md:text-xl text-gradient">
+            Josh Eugenio
+          </a>
+
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-1 rounded-full border border-line bg-card p-1">
+            {navigationItems.map((item) => {
+              const isActive = active === item.href.slice(1);
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  onClick={onNav}
+                  className={`relative isolate rounded-full px-4 py-1.5 text-sm transition-colors ${isActive ? 'text-white' : 'text-muted hover:text-fg'}`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      className="absolute inset-0 -z-10 rounded-full bg-accent"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <div className="hidden md:flex items-center gap-1">
+              {headerSocials.map((item) => {
+                const Icon = item.logo;
+                return (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visit Josh's ${item.name}`}
+                    title={`Visit Josh's ${item.name}`}
+                    className="grid h-9 w-9 place-items-center rounded-full text-lg text-muted transition-colors hover:text-fg"
+                  >
+                    <Icon />
+                  </a>
+                );
+              })}
+            </div>
+            <ThemeToggle />
+            <button
+              onClick={() => setIsOpen(true)}
+              className="grid h-9 w-9 place-items-center rounded-full border border-line bg-card text-fg md:hidden"
+              aria-label="Open navigation menu"
             >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="flex items-center space-x-4">
-          <button 
-            onClick={toggleTheme}
-            className={`p-2 rounded-full ${theme === 'dark' ? 'bg-gray-700 text-yellow-300 hover:bg-white/50' : 'bg-blue-300 text-blue-800 hover:bg-blue-400'} hover:cursor-pointer transition-all duration-300`}
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-          >
-            {theme === 'dark' ? <BsSun size={18} /> : <BsMoon size={18} />}
-          </button>
-
-          <ul className="flex items-center space-x-4">
-            {socialLinks.map((item) => (
-              <li key={item.href} className={`cursor-pointer text-2xl ${theme === 'dark' ? 'text-white' : 'text-gray-800'} opacity-70 transition-all duration-300 ease-in-out hover:opacity-100 ${item.hoverColor}`}>
-                <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${item.href}`} title={`Visit Josh's ${item.label}`}>
-                  {item.icon}
-                </a>
-              </li>
-            ))}
-          </ul>
+              <BiMenu size={18} />
+            </button>
+          </div>
         </div>
-      </div>
-      
-      {/* Mobile Header */}
-      <div className="container flex md:hidden mx-auto items-center justify-between">
-        <a 
-          href={navigationItems[0].href}
-          onClick={handleNavClick}
-          className={`font-zen-dots text-xl bg-gradient-to-r ${theme === 'dark'? 'from-blue-500 to-yellow-300' : 'from-blue-400 via-blue-700 to-black'} bg-clip-text text-transparent opacity-70 hover:cursor-pointer hover:opacity-100 transition duration-300 ease-in-out`}
-        >
-          Josh Eugenio
-        </a>
+      </motion.header>
 
-        <div className="interaction-btn flex items-center space-x-2">
-          <button 
-            onClick={toggleTheme}
-            className={`p-1.5 rounded-full ${theme === 'dark' ? 'bg-gray-700 text-yellow-300' : 'bg-blue-300 text-blue-800'} hover:cursor-pointer transition-all duration-300`}
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+      {/* Mobile menu */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ clipPath: "circle(0% at 100% 0%)" }}
+            animate={{ clipPath: "circle(150% at 100% 0%)" }}
+            exit={{ clipPath: "circle(0% at 100% 0%)" }}
+            transition={{ duration: 0.6, ease: [0.65, 0, 0.35, 1] }}
+            className="fixed inset-0 z-[120] flex flex-col bg-bg/95 px-6 pt-6 backdrop-blur-xl md:hidden"
           >
-            {theme === 'dark' ? <BsSun size={14} /> : <BsMoon size={12} />}
-          </button>
+            <div className="flex items-center justify-between">
+              <span className="font-zen-dots text-lg text-gradient">Josh Eugenio</span>
+              <div className="flex items-center gap-2">
+                <ThemeToggle />
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="grid h-9 w-9 place-items-center rounded-full border border-line bg-card text-fg"
+                  aria-label="Close navigation menu"
+                >
+                  <BiX size={18} />
+                </button>
+              </div>
+            </div>
 
-          <button 
-            onClick={() => setIsOpen(!isOpen)}
-            className={`p-1.5 rounded-full ${theme === 'dark' ? 'text-yellow-300' : 'text-blue-800'} hover:cursor-pointer transition-all duration-300`}
-            aria-label={`${isOpen ? 'Close' : 'Open'} navigation menu`}
-          >
-            {isOpen ? <BiX size={14} /> : <BiMenu size={14} />}
-          </button>
-        </div>
-      </div>
+            <nav className="mt-16 flex flex-col gap-2">
+              {navigationItems.map((item, i) => (
+                <motion.a
+                  key={item.href}
+                  href={item.href}
+                  onClick={onNav}
+                  initial={{ opacity: 0, x: 40 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.2 + i * 0.07, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex items-baseline gap-4 border-b border-line py-4 text-4xl font-medium"
+                >
+                  <span className="font-mono text-xs text-muted">0{i + 1}</span>
+                  <span className={active === item.href.slice(1) ? 'text-gradient' : 'text-fg'}>{item.label}</span>
+                </motion.a>
+              ))}
+            </nav>
 
-      {/* Mobile Menu Toggle */}
-      <div className={`fixed top-0 right-0 h-full w-full z-100 flex justify-center items-center p-12 transition-transform duration-300 ease-in-out md:hidden ${theme === 'dark' ? 'bg-black/70' : 'bg-[#F6F6F6]/90'} ${isOpen ? "translate-x-0" : "translate-x-full"}`}>
-        <div className="absolute top-3 right-7 flex items-center space-x-2">
-          <button 
-            onClick={toggleTheme}
-            className={`p-1.5 rounded-full ${theme === 'dark' ? 'bg-gray-700 text-yellow-300' : 'bg-blue-300 text-blue-800'} hover:cursor-pointer transition-all duration-300`}
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-          >
-            {theme === 'dark' ? <BsSun size={14} /> : <BsMoon size={12} />}
-          </button>
-          <button 
-            onClick={() => setIsOpen(!isOpen)}
-            className={`p-1.5 rounded-full ${theme === 'dark' ? 'text-yellow-300' : 'text-blue-800'} hover:cursor-pointer transition-all duration-300`}
-            aria-label="Close navigation menu"
-          >
-            <BiX size={14} />
-          </button>
-        </div>
-        <div className="flex flex-col items-center text-center gap-10 -mt-42">
-          <ul className="flex flex-col gap-8">
-            {navigationItems.map(item => (
-              <a key={item.href} href={`${item.href}`} onClick={handleNavClick} className={`${theme === 'dark' ? 'text-white' : 'text-blue-700'} font-orbitron text-xl`}>
-                {item.label}
-              </a>
-            ))}
-          </ul>
-          <ul className="flex items-center space-x-4">
-            {socialLinks.map((item) => (
-              <li key={item.href} className={`cursor-pointer text-2xl ${theme === 'dark' ? 'text-white' : 'text-gray-800'} opacity-70 transition-all duration-300 ease-in-out hover:opacity-100 ${item.hoverColor}`}>
-                <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${item.href}`} title={`Visit Josh's ${item.label}`}>
-                  {item.icon}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>        
-      </div>
-    </header>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="mt-auto mb-10 flex gap-5 text-2xl text-muted"
+            >
+              {socialMedia.filter((s) => s.href).map((item) => {
+                const Icon = item.logo;
+                return (
+                  <a key={item.name} href={item.href} target="_blank" rel="noopener noreferrer" aria-label={`Visit Josh's ${item.name}`}>
+                    <Icon />
+                  </a>
+                );
+              })}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   )
-});
-
-Header.displayName = "Header";
+};
 
 export default Header;

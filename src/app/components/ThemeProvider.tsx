@@ -1,13 +1,11 @@
 "use client";
 
 import React, { createContext, useContext, ReactNode } from "react";
-import { usePersistentTheme } from "../hooks/usePersistentTheme";
-
-type Theme = "light" | "dark";
+import { usePersistentTheme, Theme } from "../hooks/usePersistentTheme";
 
 interface ThemeContextType {
   theme: Theme;
-  toggleTheme: () => void;
+  toggleTheme: (origin?: { x: number; y: number }) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);

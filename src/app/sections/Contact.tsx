@@ -1,18 +1,39 @@
-import React, { useState, useRef } from "react";
-import { motion } from "framer-motion";
-import { FaDownload, FaSpinner, FaPaperPlane } from "react-icons/fa";
-import { socialMedia } from "../utils/socmed";
+"use client";
+
+import React, { useState, useRef, useEffect } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { FaDownload, FaSpinner, FaPaperPlane, FaCheck, FaCopy } from "react-icons/fa";
+import { socialMedia, resumeHref } from "../utils/socmed";
 import emailjs from "@emailjs/browser";
+import SectionHeading from "../components/SectionHeading";
+import Magnetic from "../components/Magnetic";
 
-type SectionProps = {
-  theme: "light" | "dark"
-}
+const inputClass = "peer w-full rounded-2xl border border-line bg-card px-4 pt-6 pb-2.5 text-fg outline-none transition-colors placeholder-transparent focus:border-accent";
+const labelClass = "pointer-events-none absolute left-4 top-4 text-sm text-muted transition-all duration-200 peer-focus:top-2 peer-focus:text-[11px] peer-focus:text-accent peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:text-[11px]";
 
-const Contact = ({ theme }: SectionProps) => {
+const FloatingField = ({ name, label, type = "text", textarea = false }: { name: string; label: string; type?: string; textarea?: boolean }) => (
+  <div className="relative">
+    {textarea ? (
+      <textarea id={name} name={name} placeholder={label} required rows={6} className={`${inputClass} resize-none`} />
+    ) : (
+      <input id={name} type={type} name={name} placeholder={label} required className={inputClass} />
+    )}
+    <label htmlFor={name} className={labelClass}>{label}</label>
+  </div>
+);
+
+const Contact = () => {
   const form = useRef<HTMLFormElement>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle")
   const [statusMessage, setStatusMessage] = useState('')
+  const [toast, setToast] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(null), 2400);
+    return () => clearTimeout(id);
+  }, [toast]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -42,206 +63,150 @@ const Contact = ({ theme }: SectionProps) => {
     }
   }
 
-  const handleResumeDownload = () => {
-    const link = document.createElement("a")
-    link.href = '/Eugenio, Crislane Josh B. - RESUME.pdf'
-    link.download = "Josh_Eugenio_Resume.pdf"
-    link.click()
+  const copy = (text: string, message: string) => {
+    navigator.clipboard.writeText(text)
+    setToast(message)
   }
 
   return (
-    <motion.div
-      id="contact"
-      initial={{y: 50, opacity: 0}}
-      whileInView={{y: 0, opacity: 1}}
-      transition={{duration: 0.8}}
-      className="flex flex-col items-center justify-center space-y-8 mb-20"
-    >
-      <h2 className={`font-zen-dots text-3xl md:text-5xl px-4 bg-gradient-to-r ${theme === 'dark'? 'from-blue-500 to-yellow-300' : 'from-blue-400 via-blue-700 to-black'} text-center bg-clip-text text-transparent`}> 
-        Wanna Get in Touch? 
-      </h2>
+    <section id="contact" className="mx-auto mb-24 max-w-6xl px-4 md:px-8">
+      <SectionHeading
+        eyebrow="03 — Contact"
+        title="Let's build something"
+        description="Need a website, an app, or an ML-powered feature? Send me a message, or reach me on any of the channels below."
+      />
 
-      <p className={`${theme === 'dark' ? 'text-white' : 'text-black'} text-lg text-center font-electrolize w-3/5 mx-auto`}> 
-        Want to have a website or an app made? Email me through the button below, or connect with me on my socials listed down there! 
-      </p>
-
-      {/* Resume Download Button */}
-      <motion.button
-        onClick={handleResumeDownload}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        className={`flex items-center gap-2 p-3 md:p-4 ${
-          theme === 'dark' 
-            ? 'bg-gradient-to-r from-green-600 to-green-700 text-white border-green-500 shadow-green-600 hover:shadow-green-500' 
-            : 'bg-gradient-to-r from-green-500 to-green-600 text-white border-green-500 shadow-green-400 hover:shadow-green-400'
-        } font-zen-dots text-sm md:text-lg rounded-lg border shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:cursor-pointer`}
-      >
-        <FaDownload />
-        Download Resume
-      </motion.button>
-
-      {/* Contact Form */}
-      <motion.div 
-        className="w-full max-w-2xl mx-auto px-6 md:px-0"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.2 }}
-      >
-        <form ref={form} onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <input
-                type="text"
-                name="from_name"
-                placeholder="Your Name"
-                required
-                className={`w-full p-4 rounded-lg border-2 font-electrolize ${
-                  theme === 'dark'
-                    ? 'bg-gray-800 border-gray-600 text-white placeholder-gray-400 focus:border-cyan-500'
-                    : 'bg-white border-gray-300 text-black placeholder-gray-500 focus:border-blue-500'
-                } focus:outline-none transition-colors duration-300`}
-              />
-            </div>
-            <div>
-              <input
-                type="email"
-                name="from_email"
-                placeholder="Your Email"
-                required
-                className={`w-full p-4 rounded-lg border-2 font-electrolize ${
-                  theme === 'dark'
-                    ? 'bg-gray-800 border-gray-600 text-white placeholder-gray-400 focus:border-cyan-500'
-                    : 'bg-white border-gray-300 text-black placeholder-gray-500 focus:border-blue-500'
-                } focus:outline-none transition-colors duration-300`}
-              />
-            </div>
-          </div>
-          
-          <div>
-            <input
-              type="text"
-              name="subject"
-              placeholder="Subject"
-              required
-              className={`w-full p-4 rounded-lg border-2 font-electrolize ${
-                theme === 'dark'
-                  ? 'bg-gray-800 border-gray-600 text-white placeholder-gray-400 focus:border-cyan-500'
-                  : 'bg-white border-gray-300 text-black placeholder-gray-500 focus:border-blue-500'
-              } focus:outline-none transition-colors duration-300`}
-            />
-          </div>
-
-          <div>
-            <textarea
-              name="message"
-              placeholder="Your Message"
-              required
-              rows={6}
-              className={`w-full p-4 rounded-lg border-2 font-electrolize resize-none ${
-                theme === 'dark'
-                  ? 'bg-gray-800 border-gray-600 text-white placeholder-gray-400 focus:border-cyan-500'
-                  : 'bg-white border-gray-300 text-black placeholder-gray-500 focus:border-blue-500'
-              } focus:outline-none transition-colors duration-300`}
-            />
-          </div>
-
-          <div className="flex flex-col items-center gap-4">
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className={`flex items-center gap-2 p-4 md:p-5 ${
-                theme === 'dark' 
-                  ? 'bg-black text-white border-cyan-500 shadow-cyan-600 hover:shadow-cyan-500' 
-                  : 'bg-blue-500 text-white border-blue-500 shadow-blue-400 hover:bg-blue-500/80 hover:border-blue-500/80 hover:shadow-blue-400'
-              } font-zen-dots text-sm md:text-lg rounded-lg border shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0`}
-            >
-              {isSubmitting ? (
-                <>
-                  <FaSpinner className="animate-spin" />
-                  Sending...
-                </>
-              ) : (
-                <>
-                  <FaPaperPlane />
-                  Send Message
-                </>
-              )}
-            </button>
-
-            {/* Status Messages */}
-            {submitStatus === 'success' && (
-              <motion.p 
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="text-green-500 font-electrolize text-center"
-              >
-                ✅ {statusMessage}
-              </motion.p>
-            )}
-
-            {submitStatus === 'error' && (
-              <motion.p 
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="text-red-500 font-electrolize text-center"
-              >
-                ❌ {statusMessage}
-              </motion.p>
-            )}
-          </div>
-        </form>
-      </motion.div>
-
-      {/* Alternative Contact Methods */}
-      <div className="flex flex-col items-center justify-center gap-4">
-        <p className={`${theme === 'dark' ? 'text-white/70' : 'text-black/70'} font-electrolize text-sm`}>
-          Or reach me directly:
-        </p>
-        <a 
-          href="mailto:josheugenio65@gmail.com" 
-          className={`${theme === 'dark' ? 'text-cyan-400 hover:text-cyan-300' : 'text-blue-600 hover:text-blue-800'} font-electrolize transition-colors duration-300`}
+      <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+        {/* Direct channels */}
+        <motion.div
+          initial={{ opacity: 0, x: -30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col gap-6 rounded-3xl border border-line bg-card p-6 md:p-8"
         >
-          josheugenio65@gmail.com
-        </a>
-      </div>
-
-      {/* Social Media Links */}
-      <div className={`flex items-center justify-center space-x-6 text-3xl md:text-4xl ${theme === 'dark' ? 'text-white/80' : 'text-black'}`}>
-        {socialMedia.map((social, index) => {
-          const IconComponent = social.logo
-
-          // Handle special case for Discord
-          if (social.name === "Discord") {
-            return (
+          <div>
+            <p className="mb-2 font-mono text-xs uppercase tracking-wider text-muted">Email</p>
+            <div className="flex items-center gap-2">
+              <a href="mailto:josheugenio65@gmail.com" className="text-lg font-medium text-fg break-all transition-colors hover:text-accent md:text-xl">
+                josheugenio65@gmail.com
+              </a>
               <button
-                key={index}
-                onClick={() => {
-                  navigator.clipboard.writeText(`${social.username}`)
-                  alert(`Copied to clipboard: ${social.username}`)
-                }}
-                className="hover:cursor-pointer"
-                title="Click to copy Josh's Discord username"
+                onClick={() => copy("josheugenio65@gmail.com", "Email copied to clipboard")}
+                aria-label="Copy email address"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition hover:bg-card hover:text-fg cursor-pointer"
               >
-                <IconComponent className={`${social.hoverColor} transition-all duration-300 ease-in-out`} />
+                <FaCopy size={13} />
               </button>
-            )
-          }
+            </div>
+          </div>
 
-          return (
-            <a
-              key={index}
-              href={social.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Visit ${social.name}`}
-              title={`Visit Josh's ${social.name}`}
-            >
-              <IconComponent className={`${social.hoverColor} transition-all duration-300 ease-in-out`} />
-            </a>
-          )
-        })}
+          <div>
+            <p className="mb-3 font-mono text-xs uppercase tracking-wider text-muted">Socials</p>
+            <div className="grid grid-cols-2 gap-2">
+              {socialMedia.map((social) => {
+                const IconComponent = social.logo
+                const content = (
+                  <>
+                    <IconComponent className={`text-xl transition-colors ${social.hoverColor}`} />
+                    <span className="text-sm">{social.name}</span>
+                  </>
+                )
+                const cls = "group flex items-center gap-3 rounded-2xl border border-line px-4 py-3 text-muted transition hover:-translate-y-0.5 hover:border-line-strong hover:text-fg cursor-pointer"
+
+                // Discord has no public profile URL, so copy the username instead
+                if (social.name === "Discord") {
+                  return (
+                    <button key={social.name} onClick={() => copy(`${social.username}`, `Discord username copied: ${social.username}`)} className={cls} title="Click to copy Josh's Discord username">
+                      {content}
+                    </button>
+                  )
+                }
+
+                return (
+                  <a key={social.name} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${social.name}`} className={cls}>
+                    {content}
+                  </a>
+                )
+              })}
+            </div>
+          </div>
+
+          <a
+            href={resumeHref}
+            download="Josh_Eugenio_Resume.pdf"
+            className="mt-auto inline-flex items-center justify-center gap-2 rounded-2xl border border-line-strong px-5 py-3 font-medium text-fg transition hover:border-accent-2 hover:bg-card"
+          >
+            <FaDownload size={14} /> Download Resume
+          </a>
+        </motion.div>
+
+        {/* Form */}
+        <motion.form
+          ref={form}
+          onSubmit={handleSubmit}
+          initial={{ opacity: 0, x: 30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col gap-4 rounded-3xl border border-line bg-card p-6 md:p-8"
+        >
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <FloatingField name="from_name" label="Your Name" />
+            <FloatingField name="from_email" label="Your Email" type="email" />
+          </div>
+          <FloatingField name="subject" label="Subject" />
+          <FloatingField name="message" label="Your Message" textarea />
+
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <AnimatePresence mode="wait">
+              {submitStatus !== 'idle' && (
+                <motion.p
+                  key={submitStatus}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className={`text-sm ${submitStatus === 'success' ? 'text-emerald-500' : 'text-red-500'}`}
+                >
+                  {statusMessage}
+                </motion.p>
+              )}
+            </AnimatePresence>
+
+            <div className="sm:ml-auto">
+              <Magnetic strength={0.2}>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-medium text-white shadow-[0_10px_40px_-10px_var(--accent)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                >
+                  {isSubmitting ? (
+                    <><FaSpinner className="animate-spin" /> Sending...</>
+                  ) : (
+                    <><FaPaperPlane /> Send Message</>
+                  )}
+                </button>
+              </Magnetic>
+            </div>
+          </div>
+        </motion.form>
       </div>
-    </motion.div>
+
+      {/* Toast */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            role="status"
+            className="fixed bottom-6 left-1/2 z-[140] flex -translate-x-1/2 items-center gap-2 rounded-full border border-line bg-bg-elevated px-4 py-2.5 text-sm text-fg shadow-xl"
+          >
+            <FaCheck className="text-emerald-500" /> {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
   )
 }
 
