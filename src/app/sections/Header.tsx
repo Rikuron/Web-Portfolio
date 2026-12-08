@@ -38,27 +38,23 @@ const Header = () => {
   return (
     <>
       {/* Scroll progress (CSS scroll-driven animation) */}
-      <div aria-hidden className="scroll-progress fixed inset-x-0 top-0 z-[110] h-[2px] bg-[image:var(--grad-brand)]" />
+      <div aria-hidden className="scroll-progress fixed inset-x-0 top-0 z-[110] h-[2px] bg-accent" />
 
       <motion.header
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed inset-x-0 top-0 z-[100] flex justify-center px-4 pt-4"
+        className={`fixed inset-x-0 top-0 z-[100] flex justify-center border-b px-4 transition-colors duration-300 md:px-8 ${
+          scrolled ? 'border-line bg-bg/90 backdrop-blur-md' : 'border-transparent bg-transparent'
+        }`}
       >
-        <div
-          className={`flex w-full max-w-5xl items-center justify-between gap-4 rounded-full border px-4 py-2 transition-all duration-500 md:px-5 ${
-            scrolled
-              ? 'border-line bg-bg/70 shadow-[0_8px_30px_rgb(0_0_0/0.12)] backdrop-blur-xl'
-              : 'border-transparent bg-transparent'
-          }`}
-        >
-          <a href="#home" onClick={onNav} className="font-zen-dots text-lg md:text-xl text-gradient">
+        <div className="flex w-full max-w-6xl items-center justify-between gap-4 py-3">
+          <a href="#home" onClick={onNav} className="font-zen-dots text-lg md:text-xl text-fg">
             Josh Eugenio
           </a>
 
           {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-1 rounded-full border border-line bg-card p-1">
+          <nav className="hidden md:flex items-center gap-7">
             {navigationItems.map((item) => {
               const isActive = active === item.href.slice(1);
               return (
@@ -66,12 +62,12 @@ const Header = () => {
                   key={item.label}
                   href={item.href}
                   onClick={onNav}
-                  className={`relative isolate rounded-full px-4 py-1.5 text-sm transition-colors ${isActive ? 'text-white' : 'text-muted hover:text-fg'}`}
+                  className={`relative py-1 text-sm transition-colors ${isActive ? 'text-fg' : 'text-muted hover:text-fg'}`}
                 >
                   {isActive && (
                     <motion.span
-                      layoutId="nav-pill"
-                      className="absolute inset-0 -z-10 rounded-full bg-accent"
+                      layoutId="nav-underline"
+                      className="absolute inset-x-0 -bottom-0.5 h-px bg-accent"
                       transition={{ type: "spring", stiffness: 380, damping: 32 }}
                     />
                   )}
@@ -93,7 +89,7 @@ const Header = () => {
                     rel="noopener noreferrer"
                     aria-label={`Visit Josh's ${item.name}`}
                     title={`Visit Josh's ${item.name}`}
-                    className="grid h-9 w-9 place-items-center rounded-full text-lg text-muted transition-colors hover:text-fg"
+                    className="grid h-9 w-9 place-items-center rounded-md text-lg text-muted transition-colors hover:text-fg"
                   >
                     <Icon />
                   </a>
@@ -103,7 +99,7 @@ const Header = () => {
             <ThemeToggle />
             <button
               onClick={() => setIsOpen(true)}
-              className="grid h-9 w-9 place-items-center rounded-full border border-line bg-card text-fg md:hidden"
+              className="grid h-9 w-9 place-items-center rounded-md border border-line bg-card text-fg md:hidden"
               aria-label="Open navigation menu"
             >
               <BiMenu size={18} />
@@ -123,12 +119,12 @@ const Header = () => {
             className="fixed inset-0 z-[120] flex flex-col bg-bg/95 px-6 pt-6 backdrop-blur-xl md:hidden"
           >
             <div className="flex items-center justify-between">
-              <span className="font-zen-dots text-lg text-gradient">Josh Eugenio</span>
+              <span className="font-zen-dots text-lg text-fg">Josh Eugenio</span>
               <div className="flex items-center gap-2">
                 <ThemeToggle />
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="grid h-9 w-9 place-items-center rounded-full border border-line bg-card text-fg"
+                  className="grid h-9 w-9 place-items-center rounded-md border border-line bg-card text-fg"
                   aria-label="Close navigation menu"
                 >
                   <BiX size={18} />
@@ -148,7 +144,7 @@ const Header = () => {
                   className="flex items-baseline gap-4 border-b border-line py-4 text-4xl font-medium"
                 >
                   <span className="font-mono text-xs text-muted">0{i + 1}</span>
-                  <span className={active === item.href.slice(1) ? 'text-gradient' : 'text-fg'}>{item.label}</span>
+                  <span className={active === item.href.slice(1) ? 'text-accent' : 'text-fg'}>{item.label}</span>
                 </motion.a>
               ))}
             </nav>

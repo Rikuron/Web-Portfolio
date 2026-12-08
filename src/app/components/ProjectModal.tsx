@@ -55,7 +55,7 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
   return (
     <motion.div className="fixed inset-0 z-[130] flex items-end justify-center p-0 md:items-center md:p-6">
       <motion.div
-        className="absolute inset-0 bg-black/60 backdrop-blur-md"
+        className="fluted absolute inset-0"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -68,12 +68,12 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
         aria-modal="true"
         aria-labelledby={`modal-title-${project.slug}`}
         transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-        className="relative z-10 max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-t-3xl border border-line bg-bg-elevated shadow-2xl md:rounded-3xl"
+        className="relative z-10 max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-t-lg border border-line bg-bg-elevated shadow-2xl md:rounded-lg"
       >
         <button
           ref={closeRef}
           onClick={onClose}
-          className="absolute top-4 right-4 z-20 grid h-10 w-10 place-items-center rounded-full bg-black/60 text-white transition hover:bg-black/80 cursor-pointer"
+          className="absolute top-4 right-4 z-20 grid h-10 w-10 place-items-center rounded-md bg-black/60 text-white transition hover:bg-black/80 cursor-pointer"
           aria-label="Close project details"
         >
           <BiX size={22} />
@@ -109,13 +109,13 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
 
           {count > 1 && (
             <>
-              <button onClick={() => paginate(-1)} aria-label="Previous image" className="absolute left-3 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/50 text-white transition hover:bg-black/80 cursor-pointer">
+              <button onClick={() => paginate(-1)} aria-label="Previous image" className="absolute left-3 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-md bg-black/50 text-white transition hover:bg-black/80 cursor-pointer">
                 <FaChevronLeft />
               </button>
-              <button onClick={() => paginate(1)} aria-label="Next image" className="absolute right-3 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/50 text-white transition hover:bg-black/80 cursor-pointer">
+              <button onClick={() => paginate(1)} aria-label="Next image" className="absolute right-3 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-md bg-black/50 text-white transition hover:bg-black/80 cursor-pointer">
                 <FaChevronRight />
               </button>
-              <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/50 px-3 py-2">
+              <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5 rounded-md bg-black/50 px-3 py-2">
                 {project.images.map((img, i) => (
                   <button
                     key={img.src}
@@ -149,7 +149,7 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
             <h3 key="title" id={`modal-title-${project.slug}`} className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
               {project.name}
             </h3>,
-            <p key="tagline" className="mt-2 text-lg text-gradient">{project.tagline}</p>,
+            <p key="tagline" className="mt-2 text-lg text-accent">{project.tagline}</p>,
             <p key="desc" className="mt-5 leading-relaxed text-fg/85">{project.description}</p>,
             <ul key="highlights" className="mt-6 grid gap-3">
               {project.highlights.map((h) => (
@@ -169,17 +169,17 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
             </div>,
             <div key="links" className="mt-8 flex flex-wrap gap-3">
               {project.hostedLink && (
-                <a href={project.hostedLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white transition hover:brightness-110">
+                <a href={project.hostedLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition hover:brightness-110">
                   <FaExternalLinkAlt size={12} /> Visit live site
                 </a>
               )}
               {project.githubLink && (
-                <a href={project.githubLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-sm font-medium text-fg transition hover:bg-card">
+                <a href={project.githubLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-md border border-line-strong px-5 py-2.5 text-sm font-medium text-fg transition hover:bg-card">
                   <FaGithub /> Source code
                 </a>
               )}
               {project.extraLinks?.map((link) => (
-                <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-sm font-medium text-fg transition hover:bg-card">
+                <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-md border border-line-strong px-5 py-2.5 text-sm font-medium text-fg transition hover:bg-card">
                   <FaGithub /> {link.label}
                 </a>
               ))}

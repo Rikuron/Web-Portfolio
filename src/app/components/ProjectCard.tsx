@@ -2,11 +2,13 @@
 
 import React from 'react'
 import Image from 'next/image'
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
+import { motion } from 'motion/react'
 import { FaArrowRight, FaExternalLinkAlt, FaGithub } from 'react-icons/fa'
 import { Project } from '../utils/projectData'
 import ProjectCover from './ProjectCover'
+import PixelReveal from './PixelReveal'
 import TechIcon from './TechIcon'
+import { trackSpotlight } from '../utils/spotlight'
 
 type ProjectCardProps = {
   project: Project
@@ -16,34 +18,6 @@ type ProjectCardProps = {
 }
 
 const ProjectCard = ({ project, featured, flagship = false, onOpen }: ProjectCardProps) => {
-  const reduceMotion = useReducedMotion();
-
-  // Pointer-driven 3D tilt
-  const px = useMotionValue(0.5);
-  const py = useMotionValue(0.5);
-  const springX = useSpring(px, { stiffness: 200, damping: 20 });
-  const springY = useSpring(py, { stiffness: 200, damping: 20 });
-  const tilt = featured ? 3 : 6;
-  const rotateX = useTransform(springY, [0, 1], [tilt, -tilt]);
-  const rotateY = useTransform(springX, [0, 1], [-tilt, tilt]);
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    e.currentTarget.style.setProperty('--mx', `${x}px`);
-    e.currentTarget.style.setProperty('--my', `${y}px`);
-    if (!reduceMotion && e.pointerType === 'mouse') {
-      px.set(x / rect.width);
-      py.set(y / rect.height);
-    }
-  };
-
-  const handlePointerLeave = () => {
-    px.set(0.5);
-    py.set(0.5);
-  };
-
   const cover = project.images[0];
   const visibleStack = project.techStack.filter((t) => t.name).slice(0, featured ? 7 : 5);
   const hiddenCount = project.techStack.length - visibleStack.length;
@@ -56,13 +30,11 @@ const ProjectCard = ({ project, featured, flagship = false, onOpen }: ProjectCar
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-      className={`${flagship ? 'md:col-span-2 lg:col-span-3' : featured ? 'md:col-span-2' : ''} [perspective:1200px]`}
+      className={`${flagship ? 'md:col-span-2 lg:col-span-3' : featured ? 'md:col-span-2' : ''}`}
     >
       <motion.div
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-        style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-        className={`spotlight group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-line bg-card transition-colors duration-300 hover:border-line-strong ${featured ? 'md:flex-row' : ''}`}
+        onPointerMove={trackSpotlight}
+        className={`spotlight group flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-line bg-card transition-colors duration-300 hover:border-line-strong ${featured ? 'md:flex-row' : ''}`}
         onClick={onOpen}
       >
         {/* Media */}
@@ -81,14 +53,20 @@ const ProjectCard = ({ project, featured, flagship = false, onOpen }: ProjectCar
           ) : (
             <ProjectCover project={project} />
           )}
+          {cover && (
+            <>
+              {/* Pixel mosaic that sharpens as the card scrolls into view */}
+              <PixelReveal src={cover.src} align={featured && !flagship ? 'left-top' : 'top'} />
+            </>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
           {project.images.length > 1 && (
-            <span className="absolute top-3 right-3 rounded-full bg-black/60 px-2.5 py-1 font-mono text-[11px] text-white">
+            <span className="absolute top-3 right-3 rounded-full bg-black/60 px-2.5 py-1 font-mono text-[11px] text-white backdrop-blur-sm">
               {project.images.length} shots
             </span>
           )}
           {featured && (
-            <span className={`absolute top-3 left-3 rounded-full px-2.5 py-1 font-mono text-[11px] ${flagship ? 'bg-accent-2 text-black' : 'bg-accent text-white'}`}>
+            <span className={`absolute top-3 left-3 rounded-full px-2.5 py-1 font-mono text-[11px] shadow-lg ${flagship ? 'bg-accent-2 text-black' : 'bg-accent text-on-accent'}`}>
               {flagship ? '★ Flagship project' : 'Featured'}
             </span>
           )}
@@ -129,7 +107,7 @@ const ProjectCard = ({ project, featured, flagship = false, onOpen }: ProjectCar
                   onClick={(e) => e.stopPropagation()}
                   title="GitHub Repository"
                   aria-label={`${project.name} GitHub repository`}
-                  className="grid h-9 w-9 place-items-center rounded-full text-lg text-muted transition-colors hover:bg-card hover:text-fg"
+                  className="grid h-9 w-9 place-items-center rounded-md text-lg text-muted transition-colors hover:bg-card hover:text-fg"
                 >
                   <FaGithub />
                 </a>
@@ -142,7 +120,7 @@ const ProjectCard = ({ project, featured, flagship = false, onOpen }: ProjectCar
                   onClick={(e) => e.stopPropagation()}
                   title="Live Site"
                   aria-label={`${project.name} live site`}
-                  className="grid h-9 w-9 place-items-center rounded-full text-sm text-muted transition-colors hover:bg-card hover:text-fg"
+                  className="grid h-9 w-9 place-items-center rounded-md text-sm text-muted transition-colors hover:bg-card hover:text-fg"
                 >
                   <FaExternalLinkAlt />
                 </a>
@@ -151,7 +129,7 @@ const ProjectCard = ({ project, featured, flagship = false, onOpen }: ProjectCar
 
             <button
               onClick={(e) => { e.stopPropagation(); onOpen(); }}
-              className="flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-xs text-fg transition-all duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-white cursor-pointer"
+              className="flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-xs text-fg transition-all duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent cursor-pointer"
               aria-label={`Open details for ${project.name}`}
             >
               Details

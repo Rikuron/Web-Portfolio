@@ -17,7 +17,8 @@ const Projects = () => {
   return (
     <section id="projects" className="mx-auto mb-32 max-w-6xl px-4 md:px-8">
       <SectionHeading
-        eyebrow="02 — Selected work"
+        sheet={3}
+        label="Selected work"
         title="Projects"
         description="Work for companies, schools, and research teams. Click a card for the details, or jump straight to the live site."
       />
@@ -45,7 +46,7 @@ const Projects = () => {
           href="https://github.com/Rikuron?tab=repositories"
           target="_blank"
           rel="noopener noreferrer"
-          className="group inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm text-muted transition hover:border-line-strong hover:text-fg"
+          className="group inline-flex items-center gap-2 rounded-md border border-line px-5 py-2.5 text-sm text-muted transition hover:border-line-strong hover:text-fg"
         >
           <FaGithub /> More on GitHub
           <span className="transition-transform group-hover:translate-x-1">→</span>

@@ -1,41 +1,50 @@
 import React from "react";
 import { Project } from "../utils/projectData";
 
-// Generated artwork for projects without screenshots: an animated trend line over a grid
+const ink = "rgb(255 255 255 / 0.85)";
+const points: [number, number][] = [[0, 170], [100, 130], [200, 100], [300, 70], [400, 40]];
+
+// Generated artwork for projects without screenshots: a cyanotype blueprint "figure" with a plotted trend line
 const ProjectCover = ({ project }: { project: Project }) => {
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[radial-gradient(120%_120%_at_0%_0%,var(--accent)_0%,var(--accent-3)_45%,#05060b_100%)]">
-      <div className="bg-grid absolute inset-0 opacity-60 [mask-image:none]" />
+    <div
+      className="relative h-full w-full overflow-hidden bg-[#123a8a]"
+      style={{
+        backgroundImage: [
+          "linear-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1px)",
+          "linear-gradient(90deg, rgb(255 255 255 / 0.14) 1px, transparent 1px)",
+          "linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px)",
+          "linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px)",
+        ].join(","),
+        backgroundSize: "100px 100px, 100px 100px, 20px 20px, 20px 20px",
+      }}
+    >
       <svg viewBox="0 0 400 225" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
-        <defs>
-          <linearGradient id={`fill-${project.slug}`} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#fde047" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#fde047" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M0 170 C40 160 60 120 100 130 S160 90 200 100 S260 60 300 70 S360 30 400 40 L400 225 L0 225 Z"
-          fill={`url(#fill-${project.slug})`}
-        />
         <path
           d="M0 170 C40 160 60 120 100 130 S160 90 200 100 S260 60 300 70 S360 30 400 40"
           fill="none"
-          stroke="#fde047"
-          strokeWidth="2.5"
+          stroke={ink}
+          strokeWidth="1.5"
           pathLength={1}
-          className="[stroke-dasharray:1] [animation:draw-line_3s_ease-out_infinite_alternate]"
+          className="[stroke-dasharray:1] [animation:draw-line_2s_ease-out_both]"
         />
-        <path
-          d="M300 70 S360 30 400 40"
-          fill="none"
-          stroke="white"
-          strokeWidth="2"
-          strokeDasharray="6 6"
-          opacity="0.7"
-        />
+        <path d="M300 70 S360 30 400 40" fill="none" stroke={ink} strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
+        {points.map(([x, y]) => (
+          <g key={x} stroke={ink} strokeWidth="1" fill="none">
+            <circle cx={x} cy={y} r="3" vectorEffect="non-scaling-stroke" />
+            <line x1={x} y1={y + 6} x2={x} y2={225} strokeDasharray="2 4" opacity="0.35" />
+          </g>
+        ))}
       </svg>
-      <div className="absolute bottom-4 left-5 font-mono text-[11px] uppercase tracking-[0.2em] text-white/80">
-        {project.name}
+
+      {/* Corner crop marks */}
+      <span aria-hidden className="absolute top-3 left-3 h-3 w-3 border-t border-l border-white/60" />
+      <span aria-hidden className="absolute top-3 right-3 h-3 w-3 border-t border-r border-white/60" />
+
+      {/* Title block */}
+      <div className="absolute bottom-3 left-3 border border-white/50 bg-[#123a8a] font-mono text-[10px] uppercase tracking-[0.15em] text-white/85">
+        <div className="border-b border-white/30 px-2 py-1">Fig. — {project.name}</div>
+        <div className="px-2 py-1 text-white/60">Not to scale</div>
       </div>
     </div>
   );

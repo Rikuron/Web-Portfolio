@@ -17,7 +17,7 @@ const TechIcon = ({ tech, size = "2x", showLabel = false }: TechIconProps) => {
 
   if (!tech.name) {
     return (
-      <span className="rounded-full border border-line bg-card px-2.5 py-1 font-mono text-[11px] text-muted">
+      <span className="rounded-md border border-line bg-card px-2.5 py-1 font-mono text-[11px] text-muted">
         {tech.title}
       </span>
     );
@@ -30,7 +30,7 @@ const TechIcon = ({ tech, size = "2x", showLabel = false }: TechIconProps) => {
   }
 
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-line bg-card py-1 pl-1.5 pr-3 text-xs text-muted">
+    <span className="inline-flex items-center gap-2 rounded-md border border-line bg-card py-1 pl-1.5 pr-3 text-xs text-muted">
       {icon}
       {tech.title}
     </span>

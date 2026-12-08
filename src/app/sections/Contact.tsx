@@ -6,9 +6,9 @@ import { FaDownload, FaSpinner, FaPaperPlane, FaCheck, FaCopy } from "react-icon
 import { socialMedia, resumeHref } from "../utils/socmed";
 import emailjs from "@emailjs/browser";
 import SectionHeading from "../components/SectionHeading";
-import Magnetic from "../components/Magnetic";
+import { trackSpotlight } from "../utils/spotlight";
 
-const inputClass = "peer w-full rounded-2xl border border-line bg-card px-4 pt-6 pb-2.5 text-fg outline-none transition-colors placeholder-transparent focus:border-accent";
+const inputClass = "peer w-full rounded-md border border-line-strong bg-bg/70 px-4 pt-6 pb-2.5 text-fg outline-none transition-colors placeholder-transparent focus:border-accent";
 const labelClass = "pointer-events-none absolute left-4 top-4 text-sm text-muted transition-all duration-200 peer-focus:top-2 peer-focus:text-[11px] peer-focus:text-accent peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:text-[11px]";
 
 const FloatingField = ({ name, label, type = "text", textarea = false }: { name: string; label: string; type?: string; textarea?: boolean }) => (
@@ -69,9 +69,12 @@ const Contact = () => {
   }
 
   return (
-    <section id="contact" className="mx-auto mb-24 max-w-6xl px-4 md:px-8">
+    <section id="contact" className="relative isolate mx-auto mb-24 max-w-6xl px-4 md:px-8">
+      {/* Grainy brand gradient, full-bleed behind the section */}
+      <div aria-hidden className="grainy-gradient pointer-events-none absolute -inset-y-24 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden" />
       <SectionHeading
-        eyebrow="03 — Contact"
+        sheet={4}
+        label="Contact"
         title="Let's build something"
         description="Need a website, an app, or an ML-powered feature? Send me a message, or reach me on any of the channels below."
       />
@@ -83,7 +86,8 @@ const Contact = () => {
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col gap-6 rounded-3xl border border-line bg-card p-6 md:p-8"
+          onPointerMove={trackSpotlight}
+          className="spotlight flex flex-col gap-6 rounded-xl border border-line-strong bg-bg-elevated/80 p-6 shadow-2xl shadow-black/20 backdrop-blur-xl md:p-8"
         >
           <div>
             <p className="mb-2 font-mono text-xs uppercase tracking-wider text-muted">Email</p>
@@ -94,7 +98,7 @@ const Contact = () => {
               <button
                 onClick={() => copy("josheugenio65@gmail.com", "Email copied to clipboard")}
                 aria-label="Copy email address"
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition hover:bg-card hover:text-fg cursor-pointer"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-muted transition hover:bg-card hover:text-fg cursor-pointer"
               >
                 <FaCopy size={13} />
               </button>
@@ -112,7 +116,7 @@ const Contact = () => {
                     <span className="text-sm">{social.name}</span>
                   </>
                 )
-                const cls = "group flex items-center gap-3 rounded-2xl border border-line px-4 py-3 text-muted transition hover:-translate-y-0.5 hover:border-line-strong hover:text-fg cursor-pointer"
+                const cls = "group flex items-center gap-3 rounded-md border border-line-strong bg-bg/50 px-4 py-3 text-fg/80 transition hover:-translate-y-0.5 hover:border-line-strong hover:text-fg cursor-pointer"
 
                 // Discord has no public profile URL, so copy the username instead
                 if (social.name === "Discord") {
@@ -135,7 +139,7 @@ const Contact = () => {
           <a
             href={resumeHref}
             download="Josh_Eugenio_Resume.pdf"
-            className="mt-auto inline-flex items-center justify-center gap-2 rounded-2xl border border-line-strong px-5 py-3 font-medium text-fg transition hover:border-accent-2 hover:bg-card"
+            className="mt-auto inline-flex items-center justify-center gap-2 rounded-md border border-line-strong px-5 py-3 font-medium text-fg transition hover:border-accent-2 hover:bg-card"
           >
             <FaDownload size={14} /> Download Resume
           </a>
@@ -149,7 +153,8 @@ const Contact = () => {
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col gap-4 rounded-3xl border border-line bg-card p-6 md:p-8"
+          onPointerMove={trackSpotlight}
+          className="spotlight flex flex-col gap-4 rounded-xl border border-line-strong bg-bg-elevated/80 p-6 shadow-2xl shadow-black/20 backdrop-blur-xl md:p-8"
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <FloatingField name="from_name" label="Your Name" />
@@ -174,19 +179,17 @@ const Contact = () => {
             </AnimatePresence>
 
             <div className="sm:ml-auto">
-              <Magnetic strength={0.2}>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-medium text-white shadow-[0_10px_40px_-10px_var(--accent)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
-                >
-                  {isSubmitting ? (
-                    <><FaSpinner className="animate-spin" /> Sending...</>
-                  ) : (
-                    <><FaPaperPlane /> Send Message</>
-                  )}
-                </button>
-              </Magnetic>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-medium text-on-accent shadow-[0_10px_40px_-10px_var(--accent)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+              >
+                {isSubmitting ? (
+                  <><FaSpinner className="animate-spin" /> Sending...</>
+                ) : (
+                  <><FaPaperPlane /> Send Message</>
+                )}
+              </button>
             </div>
           </div>
         </motion.form>
@@ -200,7 +203,7 @@ const Contact = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             role="status"
-            className="fixed bottom-6 left-1/2 z-[140] flex -translate-x-1/2 items-center gap-2 rounded-full border border-line bg-bg-elevated px-4 py-2.5 text-sm text-fg shadow-xl"
+            className="fixed bottom-6 left-1/2 z-[140] flex -translate-x-1/2 items-center gap-2 rounded-md border border-line bg-bg-elevated px-4 py-2.5 text-sm text-fg shadow-xl"
           >
             <FaCheck className="text-emerald-500" /> {toast}
           </motion.div>

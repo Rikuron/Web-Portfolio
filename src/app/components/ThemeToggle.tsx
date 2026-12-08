@@ -16,7 +16,7 @@ const ThemeToggle = () => {
   return (
     <button
       onClick={handleClick}
-      className="relative grid h-9 w-9 place-items-center overflow-hidden rounded-full border border-line bg-card text-fg transition-colors hover:border-line-strong cursor-pointer"
+      className="relative grid h-9 w-9 place-items-center overflow-hidden rounded-md border border-line bg-card text-fg transition-colors hover:border-line-strong cursor-pointer"
       aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
     >
       <AnimatePresence mode="wait" initial={false}>

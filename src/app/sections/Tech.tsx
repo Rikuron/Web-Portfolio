@@ -4,6 +4,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import SectionHeading from '../components/SectionHeading';
 import TechIcon from '../components/TechIcon';
+import { trackSpotlight } from '../utils/spotlight';
 import { useTheme } from '../components/ThemeProvider';
 import { techGroups, marqueeRow1, marqueeRow2, iconContrastClass } from '../utils/techStack';
 
@@ -29,10 +30,14 @@ const Marquee = ({ icons, reverse = false, duration }: { icons: string[]; revers
 
 const Tech = () => {
   return (
-    <section id="skills" className="mb-32 pt-8">
+    <section id="skills" onPointerMove={trackSpotlight} className="relative isolate mb-32 pt-8">
+      {/* Square-dot grid; the accent layer lights up around the cursor */}
+      <div aria-hidden className="dot-grid absolute inset-x-0 -top-16 bottom-0 -z-10" />
+      <div aria-hidden className="dot-grid-hot absolute inset-x-0 -top-16 bottom-0 -z-10" />
       <div className="mx-auto max-w-6xl px-4 md:px-8">
         <SectionHeading
-          eyebrow="01 — Toolbox"
+          sheet={2}
+          label="Toolbox"
           title="Skills & Stack"
           description="The languages, frameworks, and tools I reach for, from the first wireframe to a deployed ML endpoint."
         />
@@ -51,12 +56,8 @@ const Tech = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.6, delay: (i % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
-            onPointerMove={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect();
-              e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-              e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
-            }}
-            className={`spotlight rounded-3xl border border-line bg-card p-6 transition-colors hover:border-line-strong ${group.span ?? ''}`}
+            onPointerMove={trackSpotlight}
+            className={`spotlight rounded-xl border border-line bg-card p-6 transition-colors hover:border-line-strong ${group.span ?? ''}`}
           >
             <div className="mb-1 flex items-center justify-between">
               <h3 className="text-lg font-semibold">{group.title}</h3>

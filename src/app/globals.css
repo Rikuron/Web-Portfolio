@@ -9,7 +9,8 @@
   font-display: swap;
 }
 
-/* Design tokens */
+/* Design tokens: the original brand (near-black, electric blue, yellow; blue-violet in light mode)
+   with blueprint grid lines drawn in the brand blue */
 :root {
   --bg: #f5f6fb;
   --bg-elevated: #ffffff;
@@ -19,11 +20,16 @@
   --border-strong: rgb(15 23 42 / 0.2);
   --card: rgb(255 255 255 / 0.7);
   --accent: #1d4ed8;
+  --on-accent: #ffffff;
   --accent-2: #b45309;
   --accent-3: #7c3aed;
-  --glow: rgb(29 78 216 / 0.18);
+  --glow: rgb(29 78 216 / 0.16);
   --grad-brand: linear-gradient(100deg, #60a5fa 0%, #1d4ed8 45%, #0b1020 100%);
-  --grid-line: rgb(15 23 42 / 0.06);
+  --bp-minor: rgb(29 78 216 / 0.05);
+  --bp-major: rgb(29 78 216 / 0.11);
+  --bp-ink: rgb(29 78 216 / 0.6);
+  --dot: rgb(15 23 42 / 0.16);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
   --scrollbar-track-bg: #eef0f6;
   --scrollbar-thumb-bg: linear-gradient(to bottom, rgb(42, 100, 227), rgb(239, 181, 250));
   color-scheme: light;
@@ -38,11 +44,16 @@ html[data-theme="dark"] {
   --border-strong: rgb(255 255 255 / 0.18);
   --card: rgb(255 255 255 / 0.025);
   --accent: #3b82f6;
+  --on-accent: #ffffff;
   --accent-2: #fde047;
   --accent-3: #8b5cf6;
-  --glow: rgb(59 130 246 / 0.25);
+  --glow: rgb(59 130 246 / 0.22);
   --grad-brand: linear-gradient(100deg, #3b82f6 0%, #93c5fd 45%, #fde047 100%);
-  --grid-line: rgb(255 255 255 / 0.045);
+  --bp-minor: rgb(96 165 250 / 0.05);
+  --bp-major: rgb(96 165 250 / 0.1);
+  --bp-ink: rgb(147 197 253 / 0.6);
+  --dot: rgb(255 255 255 / 0.11);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
   --scrollbar-track-bg: #000;
   --scrollbar-thumb-bg: linear-gradient(to bottom, rgb(0, 62, 196), rgb(184, 0, 153));
   color-scheme: dark;
@@ -61,6 +72,7 @@ html[data-theme="dark"] {
   --color-line-strong: var(--border-strong);
   --color-card: var(--card);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-accent-2: var(--accent-2);
   --color-accent-3: var(--accent-3);
 }
@@ -69,15 +81,77 @@ html {
   background: var(--bg);
 }
 
+/* Film grain baked into the body background (no extra layer, no scroll repaint).
+   Each section brings its own surface on top: blueprint, dot grid, grainy gradient. */
 body {
-  background: var(--bg);
+  background: var(--grain), var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
 }
 
+/* ---------- Hero: blueprint sheet, minor 24px grid with a major line every 5 cells ---------- */
+.blueprint {
+  background-image:
+    linear-gradient(var(--bp-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-major) 1px, transparent 1px),
+    linear-gradient(var(--bp-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-minor) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+
+/* ---------- Skills: square-dot grid; a second, accent-coloured layer lights up around the cursor ---------- */
+.dot-grid {
+  background: radial-gradient(circle, var(--dot) 1.2px, transparent 1.6px) 0 0 / 22px 22px;
+  mask-image: linear-gradient(transparent, #000 12% 88%, transparent);
+}
+.dot-grid-hot {
+  background: radial-gradient(circle, var(--accent) 1.6px, transparent 2px) 0 0 / 22px 22px;
+  mask-image: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), #000, transparent 70%);
+}
+
+/* ---------- Contact: grainy brand gradient, drifting ---------- */
+.grainy-gradient {
+  mask-image: linear-gradient(transparent, #000 18% 82%, transparent);
+}
+.grainy-gradient::before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(30% 45% at 18% 40%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 70%),
+    radial-gradient(28% 40% at 80% 30%, color-mix(in srgb, var(--accent-3) 45%, transparent), transparent 70%),
+    radial-gradient(26% 38% at 60% 85%, color-mix(in srgb, var(--accent-2) 30%, transparent), transparent 70%);
+  filter: blur(30px);
+  opacity: 0.7;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.grainy-gradient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+  opacity: 0.14;
+}
+html[data-theme="light"] .grainy-gradient::before { opacity: 0.45; }
+html[data-theme="light"] .grainy-gradient::after { mix-blend-mode: soft-light; opacity: 0.3; }
+
+/* ---------- Project modal: fluted (reeded) glass backdrop ---------- */
+.fluted {
+  background:
+    repeating-linear-gradient(90deg,
+      rgb(255 255 255 / 0.07) 0px,
+      rgb(255 255 255 / 0.015) 6px,
+      rgb(0 0 0 / 0.22) 16px,
+      rgb(255 255 255 / 0.07) 22px),
+    rgb(5 6 11 / 0.55);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+}
+
 ::selection {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
 }
 
 .text-gradient {
@@ -87,45 +161,47 @@ body {
   color: transparent;
 }
 
-/* ---------- Ambient background ---------- */
-.bg-grid {
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
-}
-
+/* Ambient brand glows behind the hero, drifting slowly */
 .ambient {
   background:
     radial-gradient(40rem 40rem at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
     radial-gradient(36rem 36rem at 100% 45%, color-mix(in srgb, var(--accent-3) 16%, transparent), transparent 70%),
     radial-gradient(32rem 32rem at 35% 100%, color-mix(in srgb, var(--accent-2) 8%, transparent), transparent 70%);
+  animation: drift 22s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  50% { transform: translate3d(3%, -2%, 0) scale(1.05); }
+  to { transform: translate3d(-2%, 3%, 0) scale(1); }
 }
 
-/* ---------- Rotating conic ring (animated via registered custom property) ---------- */
+/* Rotating conic ring (animated via a registered custom property) */
 @property --angle {
   syntax: "<angle>";
   initial-value: 0deg;
   inherits: false;
 }
-
 .conic-ring {
   background: conic-gradient(from var(--angle), var(--accent), var(--accent-3), var(--accent-2), var(--accent));
   animation: spin-angle 6s linear infinite;
 }
-
 @keyframes spin-angle {
   to { --angle: 360deg; }
 }
 
-/* ---------- Spotlight card: --mx / --my are set from pointer position ---------- */
+/* Slow-turning construction circle around the portrait */
+.spin-slow {
+  animation: spin 40s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Spotlight card: --mx / --my are set from the pointer position (see utils/spotlight.ts) */
 .spotlight {
   position: relative;
   isolation: isolate;
 }
-
-.spotlight::before {
+.spotlight::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -134,10 +210,23 @@ body {
   opacity: 0;
   transition: opacity 0.4s;
   background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 45%);
+  pointer-events: none;
+}
+.spotlight:hover::after {
+  opacity: 1;
 }
 
-.spotlight:hover::before {
-  opacity: 1;
+/* Edge rulers that line up with the blueprint grid (long tick every 120px, short every 24px) */
+.bp-ruler-x {
+  background:
+    repeating-linear-gradient(90deg, var(--bp-ink) 0 1px, transparent 1px 120px) top / 100% 10px no-repeat,
+    repeating-linear-gradient(90deg, var(--bp-ink) 0 1px, transparent 1px 24px) top / 100% 5px no-repeat;
+}
+
+.bp-ruler-y {
+  background:
+    repeating-linear-gradient(180deg, var(--bp-ink) 0 1px, transparent 1px 120px) left / 10px 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--bp-ink) 0 1px, transparent 1px 24px) left / 5px 100% no-repeat;
 }
 
 @keyframes draw-line {
